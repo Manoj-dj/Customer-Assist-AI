@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Kiosk AI - Customer Assistance Dashboard</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>Smart Kiosk AI</h1>
+            </div>
+            <div class="connection-status" id="connectionStatus">
+                <i class="fas fa-circle" id="statusIcon"></i>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- System Status Cards -->
+            <section class="status-section">
+                <h2>System Status</h2>
+                <div class="status-grid">
+                    
+                    <!-- Backend Status -->
+                    <div class="status-card" id="backendCard">
+                        <div class="card-header">
+                            <i class="fas fa-server"></i>
+                            <h3>Backend</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="status-indicator" id="backendStatus">
+                                <i class="fas fa-circle"></i>
+                                <span>Checking...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Camera Status -->
+                    <div class="status-card" id="cameraCard">
+                        <div class="card-header">
+                            <i class="fas fa-camera"></i>
+                            <h3>ESP32-CAM</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="status-indicator" id="cameraStatus">
+                                <i class="fas fa-circle"></i>
+                                <span>Checking...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Status -->
+                    <div class="status-card" id="modelCard">
+                        <div class="card-header">
+                            <i class="fas fa-brain"></i>
+                            <h3>YOLO Model</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="status-indicator" id="modelStatus">
+                                <i class="fas fa-circle"></i>
+                                <span>Checking...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Connections -->
+                    <div class="status-card" id="connectionsCard">
+                        <div class="card-header">
+                            <i class="fas fa-users"></i>
+                            <h3>Connections</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="metric">
+                                <span class="metric-value" id="activeConnections">0</span>
+                                <span class="metric-label">Active Clients</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Configuration Info -->
+            <section class="config-section">
+                <h2>AI Configuration</h2>
+                <div class="config-grid" id="configGrid">
+                    <!-- Dynamic config cards will be inserted here -->
+                </div>
+            </section>
+
+            <!-- Real-time Alerts -->
+            <section class="alerts-section">
+                <div class="alerts-header">
+                    <h2>Live Customer Alerts</h2>
+                    <div class="alert-stats">
+                        <span class="stat">
+                            <i class="fas fa-bell"></i>
+                            Total: <span id="totalAlerts">0</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="alerts-container" id="alertsContainer">
+                    <!-- Real-time alerts will appear here -->
+                    <div class="no-alerts" id="noAlerts">
+                        <i class="fas fa-check-circle"></i>
+                        <p>No active customer assistance alerts</p>
+                        <small>System monitoring for confusion/frustration...</small>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Alert Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+opencv-python==4.8.1.78
+torch==2.1.0
+ultralytics==8.0.196
+python-multipart==0.0.6
+websockets==12.0
+pydantic==2.4.2
+numpy==1.24.3
+
+
+#pip install fastapi uvicorn opencv-python torch ultralytics websockets pydantic numpy
