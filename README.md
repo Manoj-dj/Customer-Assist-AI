@@ -108,7 +108,7 @@ The system is trained to detect **5 distinct emotional states**:
 - **Lines of Code**: ~2,500+
 - **Model Parameters**: 2.58M (YOLO11n)
 - **Training Dataset**: 3,984 cleaned images across 5 classes
-- **Development Time**: 3+ months
+- **Development Time**: 1 month
 - **Accuracy Achieved**: 98.9% mAP50
 
 ---
