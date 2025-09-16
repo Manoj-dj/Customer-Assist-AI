@@ -35,7 +35,7 @@ class ModelManager:
         results = self.model(
             frames,
             imgsz=640,
-            conf=0.7,  # Confidence threshold
+            conf=0.5,  # Confidence threshold
             device=self.device,
             verbose=False
         )

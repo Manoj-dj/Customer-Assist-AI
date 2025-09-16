@@ -86,12 +86,13 @@ async def websocket_endpoint(websocket: WebSocket):
         await manager.disconnect(websocket)
 
 async def main_processing_loop():
-    """Main emotion detection processing loop"""
     global video_capture, inference_engine, alert_machine
+    
+    frame_count = 0
+    detection_count = 0
     
     while True:
         try:
-            # Get latest frame from video capture
             if video_capture is None or inference_engine is None or alert_machine is None:
                 await asyncio.sleep(1)
                 continue
@@ -99,50 +100,102 @@ async def main_processing_loop():
             frames = video_capture.get_latest_frames()
             
             if frames:
+                frame_count += 1
                 latest_frame = frames[-1]
                 
-                # Run YOLO inference
+                print(f"Frame {frame_count}: Processing frame of size {latest_frame.shape}")
+                
                 results = inference_engine.predict(latest_frame)
                 
-                # Extract detected classes
                 detected_classes = []
+                all_detections = []
+                
                 for result in results:
                     if result.boxes is not None:
-                        for box in result.boxes:
+                        print(f"Found {len(result.boxes)} detections in frame {frame_count}")
+                        
+                        for i, box in enumerate(result.boxes):
                             class_id = int(box.cls.item())
                             confidence = box.conf.item()
                             class_name = result.names[class_id]
                             
-                            # Filter by confidence threshold
-                            if confidence > 0.75:
+                            all_detections.append({
+                                'class_name': class_name,
+                                'class_id': class_id, 
+                                'confidence': confidence
+                            })
+                            
+                            print(f"  Detection {i+1}: {class_name} (ID:{class_id}) - {confidence:.3f} confidence")
+                            
+                            if confidence > 0.5:
                                 detected_classes.append(class_name)
+                                if class_name.lower() in ["confusion", "frustration"]:
+                                    detection_count += 1
+                                    print(f"TARGET EMOTION DETECTED: {class_name} ({confidence:.3f})")
+                    else:
+                        print(f"No detections in frame {frame_count}")
                 
-                # Update prediction buffer
+                target_emotions_found = [cls for cls in detected_classes if cls.lower() in ['confusion', 'frustration']]
+                
+                print(f"Frame {frame_count} Summary:")
+                print(f"   - Total detections: {len(all_detections)}")
+                print(f"   - Target emotions found: {target_emotions_found}")
+                print(f"   - All detections: {detected_classes}")
+                
                 inference_engine.update_pred_buffer(detected_classes)
                 
-                # Check for alert condition (5 consecutive detections)
+                buffer_status = inference_engine.get_buffer_status()
+                print(f"Buffer Status: {buffer_status}")
+                
                 alert_triggered = inference_engine.check_alert()
+                print(f"Alert triggered: {alert_triggered}")
                 
-                # Update alert state machine
                 alert_status = alert_machine.update(alert_triggered)
+                print(f"Alert status: {alert_status}")
                 
-                # Send alert if needed
+                # FIXED: Move everything inside the if block
                 if alert_status == "alert":
+                    target_confidences = []
+                    for result in results:
+                        if result.boxes is not None:
+                            for box in result.boxes:
+                                class_name = result.names[int(box.cls.item())]
+                                confidence = box.conf.item()
+                                if class_name.lower() in ["confusion", "frustration"]:
+                                    target_confidences.append(confidence)
+                    
+                    confidence_score = max(target_confidences) if target_confidences else 0.8
+                    
                     alert_data = Alert(
                         kiosk_id="kiosk-1",
                         alert_type="confusion_frustration",
-                        confidence=max([0.8 if cls in ["confusion", "frustration"] else 0 for cls in detected_classes] + [0.0]),
+                        confidence=confidence_score,
                         message="Customer needs assistance - confusion/frustration detected"
                     )
-    
-                    # Broadcast alert to all connected WebSocket clients
-                    await manager.broadcast(json.dumps(alert_data.dict()))
+                    
+                    print(f"SENDING ALERT: {alert_data.dict()}")
+                    await manager.broadcast_alert(alert_data.dict())
+                    print("Alert broadcasted to WebSocket clients")
+                
+                if frame_count % 50 == 0:
+                    print(f"SUMMARY after {frame_count} frames:")
+                    print(f"   - Target emotion detections: {detection_count}")
+                    print(f"   - Detection rate: {(detection_count/frame_count*100):.1f}%")
+                    print(f"   - Current buffer: {list(inference_engine.prediction_buffer)}")
+                    print("-" * 60)
+                        
+            else:
+                print("No frames available from video capture")
 
         except Exception as e:
             print(f"Error in processing loop: {e}")
+            import traceback
+            traceback.print_exc()
         
-        # Sleep to control processing rate
-        await asyncio.sleep(0.1)  # 10 FPS processing rate
+        await asyncio.sleep(0.1)
+
+
+
 
 # Mount static files AFTER all routes are defined
 # This ensures API routes have priority over static file serving

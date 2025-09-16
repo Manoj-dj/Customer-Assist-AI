@@ -36,11 +36,11 @@ async def get_alert_history():
 
 @router.get("/config")
 async def get_configuration():
-    """Get current system configuration"""
     return {
-        "target_classes": ["confusion", "frustration"],
+        "target_classes": ["Confusion", "Frustration"],  # Match model output case
         "consecutive_predictions_needed": 5,
-        "confidence_threshold": 0.7,
+        "confidence_threshold": 0.5,  # Match actual backend threshold
         "processing_fps": 10,
         "cooldown_epochs": 30
     }
+
